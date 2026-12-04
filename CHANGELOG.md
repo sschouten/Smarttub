@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 — 2026-12-04
+
+**Breaking: new name and domain.** The integration is now *Jacuzzi SmartTub*
+with domain `jacuzzi_smarttub`. It installs as an integration of its own.
+
+- After updating, add the integration again under **Settings → Devices &
+  services → Add integration → Jacuzzi SmartTub** and remove the old SmartTub
+  entry. Entity IDs are created anew; check dashboards and automations.
+- Actions moved to the new domain, for example
+  `jacuzzi_smarttub.set_date_time` and `jacuzzi_smarttub.get_energy_usage`.
+- The card keeps its name (`custom:smarttub-card`).
+- Requires Home Assistant 2026.10.4 or newer.
+- Brand icon added.
+
 ## 1.5.1 — 2026-11-10
 
 - Removed: the comparison with the built-in SmartTub integration and its

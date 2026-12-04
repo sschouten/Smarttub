@@ -1,5 +1,5 @@
 {
-  "name": "SmartTub (resilient)",
-  "homeassistant": "2025.2.0",
+  "name": "Jacuzzi SmartTub",
+  "homeassistant": "2026.10.4",
   "render_readme": true
 }

@@ -1,4 +1,4 @@
-"""Tests for the resilience features of the SmartTub fork."""
+"""Tests for the resilience features of the integration."""
 
 import asyncio
 from datetime import timedelta
@@ -8,7 +8,7 @@ import pytest
 import smarttub
 from smarttub import APIError
 
-from homeassistant.components.smarttub.const import (
+from homeassistant.components.jacuzzi_smarttub.const import (
     CONF_AUX_TIMEOUT,
     CONF_COMMAND_TIMEOUT,
     CONF_FAILURE_THRESHOLD,
@@ -17,7 +17,6 @@ from homeassistant.components.smarttub.const import (
     CONF_SCAN_INTERVAL,
     DOMAIN,
     ISSUE_API_UNREACHABLE,
-    ISSUE_UPSTREAM_CHANGED,
     UNCONFIRMED_COMMAND_MESSAGE,
 )
 from homeassistant.config_entries import ConfigEntryState
@@ -37,9 +36,9 @@ POLL_DURATION = f"sensor.{PREFIX}_last_poll_duration"
 REFRESH = f"button.{PREFIX}_refresh"
 JET_P1 = f"switch.{PREFIX}_jet_p1"
 
-# unique_ids produced by the built-in integration (HA 2026.10.4) for the mock
-# spa; they must stay identical so existing entities and automations survive
-UPSTREAM_UNIQUE_IDS = {
+# unique_ids of the core entities for the mock spa; they must never change,
+# so existing entities and automations survive an update
+STABLE_UNIQUE_IDS = {
     ("binary_sensor", "mockspa1-Error"),
     ("binary_sensor", "mockspa1-Online"),
     ("binary_sensor", "mockspa1-externalsensor-address1"),
@@ -69,11 +68,11 @@ async def _refresh(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 async def test_unique_ids_unchanged(
     hass: HomeAssistant, entity_registry: er.EntityRegistry, config_entry, setup_entry
 ) -> None:
-    """All upstream unique_ids exist unchanged; only diagnostic ones are added."""
+    """The core unique_ids exist unchanged; the others are listed explicitly."""
     entries = er.async_entries_for_config_entry(entity_registry, config_entry.entry_id)
     unique_ids = {(entry.domain, entry.unique_id) for entry in entries}
-    assert unique_ids >= UPSTREAM_UNIQUE_IDS
-    assert unique_ids - UPSTREAM_UNIQUE_IDS == {
+    assert unique_ids >= STABLE_UNIQUE_IDS
+    assert unique_ids - STABLE_UNIQUE_IDS == {
         ("binary_sensor", "mockspa1-api_connection"),
         ("button", "mockspa1-refresh"),
         ("button", "mockspa1-sync_clock"),
@@ -202,7 +201,7 @@ async def test_backoff_and_restore(
     assert coordinator.update_interval == normal
 
 
-async def test_threshold_one_behaves_like_upstream(
+async def test_threshold_one_fails_at_first_poll(
     hass: HomeAssistant, spa, account
 ) -> None:
     """failure_threshold=1 makes entities unavailable at the first failure."""
@@ -321,21 +320,3 @@ async def test_options_flow(hass: HomeAssistant, config_entry, setup_entry) -> N
     assert controller.failure_threshold == 3
     assert controller.coordinator.update_interval == timedelta(seconds=120)
 
-
-async def test_old_upstream_issue_is_removed(hass: HomeAssistant, config_entry) -> None:
-    """The repair issue of versions before 1.5.1 is cleaned up at setup."""
-    ir.async_create_issue(
-        hass,
-        DOMAIN,
-        ISSUE_UPSTREAM_CHANGED,
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        # the old translation no longer exists; any existing key will do here
-        translation_key=ISSUE_API_UNREACHABLE,
-        translation_placeholders={"failures": "0", "error": "-", "last_success": "-"},
-    )
-    config_entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
-
-    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_UPSTREAM_CHANGED) is None

@@ -1,6 +1,6 @@
 {
-  "domain": "smarttub",
-  "name": "SmartTub (resilient)",
+  "domain": "jacuzzi_smarttub",
+  "name": "Jacuzzi SmartTub",
   "after_dependencies": [
     "frontend",
     "http"
@@ -19,5 +19,5 @@
   "requirements": [
     "python-smarttub>=0.0.47"
   ],
-  "version": "1.5.1"
+  "version": "2.0.0"
 }

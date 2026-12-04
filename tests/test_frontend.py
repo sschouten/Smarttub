@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from homeassistant.components.smarttub.frontend import URL_BASE, async_register_card
+from homeassistant.components.jacuzzi_smarttub.frontend import URL_BASE, async_register_card
 from homeassistant.const import EVENT_COMPONENT_LOADED
 from homeassistant.core import HomeAssistant
 
@@ -13,7 +13,7 @@ async def test_card_registered_when_frontend_loads(hass: HomeAssistant) -> None:
     hass.http.async_register_static_paths = AsyncMock()
 
     with patch(
-        "homeassistant.components.smarttub.frontend.add_extra_js_url"
+        "homeassistant.components.jacuzzi_smarttub.frontend.add_extra_js_url"
     ) as add_url:
         await async_register_card(hass)
         add_url.assert_not_called()
@@ -41,7 +41,7 @@ async def test_card_registered_immediately_when_frontend_loaded(
     hass.config.components.add("frontend")
 
     with patch(
-        "homeassistant.components.smarttub.frontend.add_extra_js_url"
+        "homeassistant.components.jacuzzi_smarttub.frontend.add_extra_js_url"
     ) as add_url:
         await async_register_card(hass)
 

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from homeassistant.components.smarttub.const import SCAN_INTERVAL
+from homeassistant.components.jacuzzi_smarttub.const import SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from tests.common import async_fire_time_changed

@@ -1,4 +1,4 @@
-"""SmartTub integration (resilient fork of the built-in integration)."""
+"""Jacuzzi SmartTub integration: SmartTub hot tubs that stay available when the cloud is slow."""
 
 from homeassistant.config_entries import ConfigEntries
 from homeassistant.const import Platform

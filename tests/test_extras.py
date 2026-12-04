@@ -1,4 +1,4 @@
-"""Tests for the extra entities and services of the SmartTub fork."""
+"""Tests for the extra entities and services of the integration."""
 
 import datetime as dt
 from unittest.mock import AsyncMock, patch
@@ -9,7 +9,7 @@ import pytest
 import smarttub
 
 from homeassistant.components.lock import LockState
-from homeassistant.components.smarttub.const import DOMAIN
+from homeassistant.components.jacuzzi_smarttub.const import DOMAIN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from tests.common import MockConfigEntry

@@ -86,8 +86,8 @@ async def test_entry_diagnostics_no_coordinator_data(
 ) -> None:
     """A failing first poll retries the setup instead of loading without data.
 
-    Upstream loads the entry with empty coordinator data (and its platforms
-    crash); this fork raises ConfigEntryNotReady so Home Assistant retries.
+    Loading with empty coordinator data would crash the platforms; the setup
+    raises ConfigEntryNotReady so Home Assistant retries.
     """
     spa.get_status_full.side_effect = RuntimeError("boom")
 

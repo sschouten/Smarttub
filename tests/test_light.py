@@ -84,7 +84,7 @@ async def test_brightness_change_keeps_effect(
     light.mode = SpaLight.LightMode.AQUA
 
     await hass.config_entries.async_reload(
-        hass.config_entries.async_entries("smarttub")[0].entry_id
+        hass.config_entries.async_entries("jacuzzi_smarttub")[0].entry_id
     )
     await hass.async_block_till_done()
 

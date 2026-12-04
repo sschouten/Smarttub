@@ -6,7 +6,7 @@ from unittest.mock import create_autospec, patch
 import pytest
 import smarttub
 
-from homeassistant.components.smarttub.const import DOMAIN
+from homeassistant.components.jacuzzi_smarttub.const import DOMAIN
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
@@ -166,7 +166,7 @@ def mock_api(account, spa):
     """Mock the SmartTub API."""
 
     with patch(
-        "homeassistant.components.smarttub.controller.SmartTub",
+        "homeassistant.components.jacuzzi_smarttub.controller.SmartTub",
         autospec=True,
     ) as api_class_mock:
         api_mock = api_class_mock.return_value

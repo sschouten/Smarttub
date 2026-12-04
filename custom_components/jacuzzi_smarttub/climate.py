@@ -42,8 +42,8 @@ PRESET_MODES = {
     Spa.HeatMode.ECONOMY: PRESET_ECO,
     Spa.HeatMode.DAY: PRESET_DAY,
     Spa.HeatMode.READY: PRESET_READY,
-    # known to the library but not mapped upstream, which made the entity
-    # crash while the spa was in this mode
+    # known to the library; without a mapping the entity would crash while
+    # the spa is in this mode
     Spa.HeatMode.REST: PRESET_REST,
 }
 

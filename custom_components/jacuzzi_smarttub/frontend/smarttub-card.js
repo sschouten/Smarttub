@@ -1,7 +1,7 @@
 /*
  * SmartTub card for Home Assistant.
  *
- * Shipped with the SmartTub (resilient) integration and registered
+ * Shipped with the Jacuzzi SmartTub integration and registered
  * automatically; no Lovelace resource needed.
  *
  *   type: custom:smarttub-card
@@ -201,7 +201,7 @@ function isAvailable(stateObj) {
 /** Find the SmartTub entities of one spa through the entity registry. */
 function discover(hass, deviceId) {
   const entries = Object.values(hass.entities || {}).filter(
-    (entry) => entry.platform === "smarttub" && entry.device_id
+    (entry) => entry.platform === "jacuzzi_smarttub" && entry.device_id
   );
   if (!entries.length) return null;
   const device = deviceId || entries[0].device_id;
@@ -268,7 +268,7 @@ class SmartTubCard extends HTMLElement {
     const s = STRINGS[(document.documentElement.lang || "en").split("-")[0]] || STRINGS.en;
     return {
       schema: [
-        { name: "device_id", selector: { device: { filter: { integration: "smarttub" } } } },
+        { name: "device_id", selector: { device: { filter: { integration: "jacuzzi_smarttub" } } } },
         {
           name: "variant",
           selector: {

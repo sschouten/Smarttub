@@ -1,14 +1,14 @@
 <div align="center">
 
-# 🛁 SmartTub (resilient)
+# 🛁 Jacuzzi SmartTub
 
-**A drop-in replacement for the Home Assistant SmartTub integration that keeps
-your hot tub available — even when the SmartTub cloud is slow.**
+**SmartTub hot tubs (Jacuzzi, Sundance and others) in Home Assistant — an
+integration that keeps your tub available, even when the SmartTub cloud is slow.**
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![Version](https://img.shields.io/github/manifest-json/v/sschouten/Smarttub?filename=custom_components%2Fsmarttub%2Fmanifest.json&label=version)](https://github.com/sschouten/Smarttub/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/github/manifest-json/v/sschouten/Smarttub?filename=custom_components%2Fjacuzzi_smarttub%2Fmanifest.json&label=version)](https://github.com/sschouten/Smarttub/blob/main/CHANGELOG.md)
 [![Validate](https://img.shields.io/github/actions/workflow/status/sschouten/Smarttub/validate.yml?branch=main&label=validate&logo=github)](https://github.com/sschouten/Smarttub/actions/workflows/validate.yml)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.2%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![License](https://img.shields.io/github/license/sschouten/Smarttub)](LICENSE)
 
 [Installation](#-installation) ·
@@ -26,36 +26,34 @@ your hot tub available — even when the SmartTub cloud is slow.**
 ## 🤔 Why?
 
 The SmartTub cloud API (Jacuzzi, Sundance and other SmartTub-connected spas)
-regularly needs several seconds per request — sometimes more than 15. The
-built-in integration fetches *status*, *reminders* and *errors* together inside
-one 10-second timeout. One slow request fails the whole update and **every**
-entity becomes `unavailable`, even though the status itself arrived.
+regularly needs several seconds per request — sometimes more than 15. When
+*status*, *reminders* and *errors* have to arrive together within one short
+timeout, one slow request fails the whole update and **every** entity becomes
+`unavailable`, even though the status itself arrived.
 
-The result: dashboards full of grey tiles, automations that stop or trigger on
-`unavailable`, and logs full of:
+The result: dashboards full of grey tiles and automations that stop or trigger
+on `unavailable`.
 
-```text
-ERROR (MainThread) [homeassistant.components.smarttub.controller] Timeout fetching smarttub data
-```
-
-This integration fixes that, while keeping the **same domain and unique IDs**
-— your entities, history, dashboards and automations keep working as they are.
+This integration is built around that: each request gets its own timeout, the
+last good data is kept through short outages, and you can see how the cloud is
+doing.
 
 ## ✨ Features
 
-| | Built-in integration | SmartTub (resilient) |
-|---|---|---|
-| ⏱️ Status timeout | 10 s, shared with reminders and errors | **30 s**, dedicated |
-| 📋 Reminders & errors | Must succeed, or the whole update fails | Own **20 s** timeout, last known values kept |
-| 🛡️ A failed poll | Everything `unavailable` | Last good data kept for **5** failed polls in a row |
-| 📉 API keeps failing | Polls every 60 s | Interval doubles with jitter, up to **10 min** |
-| 🎛️ Commands (jets, lights, heater) | 5 s timeout, error although the tub obeys | **45 s**, unconfirmed commands shown optimistically |
-| 🚀 First poll fails at startup | Loads without data, platforms crash | Setup is retried automatically |
-| 🔔 Reminder missing at startup | Never created | Added as soon as it appears |
-| 🩺 Visibility into the API | — | 5 diagnostic entities, repairs, diagnostics |
-| ⚙️ Tuning | — | All of the above configurable in the UI |
-| 🃏 Dashboard | — | Built-in `custom:smarttub-card` + ready-made dashboards |
-| 🌍 Translations | English | English, Dutch |
+| | |
+|---|---|
+| ⏱️ Status timeout | **30 s**, dedicated |
+| 📋 Reminders & errors | Own **20 s** timeout, last known values kept on failure |
+| 🛡️ A failed poll | Last good data kept for **5** failed polls in a row |
+| 📉 API keeps failing | Poll interval doubles with jitter, up to **10 min** |
+| 🎛️ Commands (jets, lights, heater) | **45 s**, unconfirmed commands shown optimistically |
+| 🚀 First poll fails at startup | Setup is retried automatically |
+| 🔔 Reminder missing at startup | Added as soon as it appears |
+| 🩺 Visibility into the API | 5 diagnostic entities, repairs, diagnostics |
+| 🔒 Locks, clock and energy | Control locks, spa clock sync, energy sensors in kWh |
+| ⚙️ Tuning | All of the above configurable in the UI |
+| 🃏 Dashboard | Bundled `custom:smarttub-card` + ready-made dashboards |
+| 🌍 Translations | English, Dutch |
 
 All values in **bold** are defaults and can be changed in the
 [options](#%EF%B8%8F-configuration).
@@ -84,29 +82,27 @@ flowchart LR
 
 1. Click the button above, or in HACS open **⋮ → Custom repositories** and add
    `https://github.com/sschouten/Smarttub` with type **Integration**.
-2. Search for **SmartTub (resilient)** and click **Download**.
+2. Search for **Jacuzzi SmartTub** and click **Download**.
 3. Restart Home Assistant.
 
 ### Manual
 
-1. Download this repository and copy `custom_components/smarttub` to
-   `/config/custom_components/smarttub`.
+1. Download this repository and copy `custom_components/jacuzzi_smarttub` to
+   `/config/custom_components/jacuzzi_smarttub`.
 2. Restart Home Assistant.
 
 ### After installing
 
-- **Already using SmartTub?** Nothing to do — your existing configuration is
-  taken over automatically, entity IDs stay the same.
-- **New to SmartTub?** Go to **Settings → Devices & services → Add integration →
-  SmartTub** and log in with your SmartTub app account.
+Go to **Settings → Devices & services → Add integration → Jacuzzi SmartTub**
+and log in with your SmartTub app account.
 
 > [!NOTE]
-> Home Assistant logs a warning that a custom integration overrides the built-in
-> `smarttub` integration. That is expected.
+> Use one SmartTub integration per account. Remove any other SmartTub
+> integration first, so the cloud is not polled twice.
 
 ## ⚙️ Configuration
 
-**Settings → Devices & services → SmartTub → Configure**
+**Settings → Devices & services → Jacuzzi SmartTub → Configure**
 
 | Option | Default | Range | Description |
 |---|---|---|---|
@@ -114,7 +110,7 @@ flowchart LR
 | Status timeout | 30 s | 5–120 | Time allowed for `fullStatus`, which drives almost all entities |
 | Reminders/errors timeout | 20 s | 5–120 | Time allowed for reminders and errors; on failure the last values are kept |
 | Command timeout | 45 s | 5–180 | Time allowed for a command, including the confirmation |
-| Failed polls before unavailable | 5 | 1–30 | Last good data is kept until this many polls in a row failed. `1` = built-in behaviour |
+| Failed polls before unavailable | 5 | 1–30 | Last good data is kept until this many polls in a row failed. `1` = unavailable at the first failed poll |
 | Maximum poll interval while failing | 600 s | 60–3600 | Upper limit of the back-off; must be at least the poll interval |
 | Keep the spa clock in sync | off | on/off | Corrects the spa clock when it is 3+ minutes off (at most once an hour) |
 
@@ -169,8 +165,9 @@ English and Dutch).
 
 ## 🧩 Entities
 
-All entities of the built-in integration are unchanged. These are added (shown
-for a spa named *Jacuzzi J-435*; names follow your spa):
+Each spa gets a thermostat, switches for the jets and pumps, lights, state
+sensors and maintenance reminders. On top of those (shown for a spa named
+*Jacuzzi J-435*; names follow your spa):
 
 | Entity | Type | What it tells you |
 |---|---|---|
@@ -197,7 +194,7 @@ daylight saving time. Check `sensor.<spa>_clock_offset`, press
 it yourself:
 
 ```yaml
-action: smarttub.set_date_time
+action: jacuzzi_smarttub.set_date_time
 target:
   entity_id: climate.jacuzzi_j_435_thermostat
 data:
@@ -212,11 +209,11 @@ reports it in 1/22 kWh; the integration converts it to kWh (verified against
 the app). Days and months are in UTC, so *today* starts at 01:00 in the
 Netherlands in winter.
 
-The action `smarttub.get_energy_usage` returns the buckets per day (default:
+The action `jacuzzi_smarttub.get_energy_usage` returns the buckets per day (default:
 last 7 days) or per month, with `kwh` for each:
 
 ```yaml
-action: smarttub.get_energy_usage
+action: jacuzzi_smarttub.get_energy_usage
 target:
   entity_id: climate.jacuzzi_j_435_thermostat
 data:
@@ -231,7 +228,7 @@ data:
 
 ### Diagnostics
 
-**Settings → Devices & services → SmartTub → ⋮ → Download diagnostics** includes
+**Settings → Devices & services → Jacuzzi SmartTub → ⋮ → Download diagnostics** includes
 the poll statistics and options next to the spa data. E-mail, password, serial
 numbers, Wi-Fi name and sensor addresses are redacted.
 
@@ -309,30 +306,16 @@ poll shows the actual state.
 ```yaml
 logger:
   logs:
-    custom_components.smarttub: debug
-    homeassistant.components.smarttub: debug
+    custom_components.jacuzzi_smarttub: debug
     smarttub: debug
 ```
 
-Or use **Settings → Devices & services → SmartTub → ⋮ → Enable debug logging**.
-</details>
-
-<details>
-<summary><b>Going back to the built-in integration</b></summary>
-
-1. Remove the repository in HACS, or delete `/config/custom_components/smarttub`.
-2. Restart Home Assistant.
-
-The built-in integration takes over the same configuration and entities. The
-five diagnostic entities are left orphaned; remove them under
-**Settings → Entities**.
+Or use **Settings → Devices & services → Jacuzzi SmartTub → ⋮ → Enable debug logging**.
 </details>
 
 ## 🧪 Development
 
-The tests run inside the Home Assistant core test harness (the same fixtures
-and snapshot as the built-in integration, plus tests for the resilience
-features):
+The tests run inside the Home Assistant core test harness:
 
 ```bash
 scripts/run_core_tests.sh 2026.10.4
@@ -341,19 +324,15 @@ scripts/run_core_tests.sh 2026.10.4
 Every push is checked by [hassfest](https://developers.home-assistant.io/blog/2020/04/16/hassfest/),
 the HACS action and the test suite. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The core of the fix is also available as a patch for Home Assistant core in
-[`upstream/`](upstream/).
-
 ## 🙏 Credits
 
-- Based on the built-in SmartTub integration of
-  [Home Assistant](https://github.com/home-assistant/core), originally by
-  [@mdz](https://github.com/mdz).
+- Based on the SmartTub integration of Home Assistant (Apache License 2.0),
+  originally by [@mdz](https://github.com/mdz).
 - Uses the [python-smarttub](https://github.com/mdz/python-smarttub) library.
 
 ## 📄 License
 
-[Apache License 2.0](LICENSE), like Home Assistant itself.
+[Apache License 2.0](LICENSE).
 
 This project is not affiliated with or endorsed by Jacuzzi, SmartTub or Home
 Assistant.

@@ -158,7 +158,7 @@ async def test_snooze_reminder(spa, setup_entry, hass: HomeAssistant) -> None:
     days = 30
 
     await hass.services.async_call(
-        "smarttub",
+        "jacuzzi_smarttub",
         "snooze_reminder",
         {
             "entity_id": entity_id,
@@ -178,7 +178,7 @@ async def test_reset_reminder(spa, setup_entry, hass: HomeAssistant) -> None:
     days = 180
 
     await hass.services.async_call(
-        "smarttub",
+        "jacuzzi_smarttub",
         "reset_reminder",
         {
             "entity_id": entity_id,

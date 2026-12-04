@@ -1,6 +1,6 @@
 # SmartTub dashboard — custom:smarttub-card (English and Dutch automatically)
 #
-# The card ships with the SmartTub (resilient) integration; no extra resource
+# The card ships with the Jacuzzi SmartTub integration; no extra resource
 # or HACS frontend download needed. It finds your spa by itself, so no entity
 # IDs to replace. The card follows the Home Assistant language (English/Dutch).
 #

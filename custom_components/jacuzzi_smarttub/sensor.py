@@ -38,16 +38,16 @@ async def async_setup_entry(
     for spa in controller.spas:
         entities.extend(
             [
-                SmartTubBuiltinSensor(controller.coordinator, spa, "State", "state"),
-                SmartTubBuiltinSensor(
+                SmartTubOnboardSensor(controller.coordinator, spa, "State", "state"),
+                SmartTubOnboardSensor(
                     controller.coordinator, spa, "Flow Switch", "flow_switch"
                 ),
-                SmartTubBuiltinSensor(controller.coordinator, spa, "Ozone", "ozone"),
-                SmartTubBuiltinSensor(controller.coordinator, spa, "UV", "uv"),
-                SmartTubBuiltinSensor(
+                SmartTubOnboardSensor(controller.coordinator, spa, "Ozone", "ozone"),
+                SmartTubOnboardSensor(controller.coordinator, spa, "UV", "uv"),
+                SmartTubOnboardSensor(
                     controller.coordinator, spa, "Blowout Cycle", "blowout_cycle"
                 ),
-                SmartTubBuiltinSensor(
+                SmartTubOnboardSensor(
                     controller.coordinator, spa, "Cleanup Cycle", "cleanup_cycle"
                 ),
                 SmartTubPrimaryFiltrationCycle(controller.coordinator, spa),
@@ -76,7 +76,7 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class SmartTubBuiltinSensor(SmartTubOnboardSensorBase, SensorEntity):
+class SmartTubOnboardSensor(SmartTubOnboardSensorBase, SensorEntity):
     """Generic class for SmartTub status sensors."""
 
     def __init__(
@@ -103,7 +103,7 @@ class SmartTubBuiltinSensor(SmartTubOnboardSensorBase, SensorEntity):
         return self._state.lower()
 
 
-class SmartTubPrimaryFiltrationCycle(SmartTubBuiltinSensor):
+class SmartTubPrimaryFiltrationCycle(SmartTubOnboardSensor):
     """The primary filtration cycle."""
 
     def __init__(
@@ -148,7 +148,7 @@ class SmartTubPrimaryFiltrationCycle(SmartTubBuiltinSensor):
         )
 
 
-class SmartTubSecondaryFiltrationCycle(SmartTubBuiltinSensor):
+class SmartTubSecondaryFiltrationCycle(SmartTubOnboardSensor):
     """The secondary filtration cycle."""
 
     def __init__(

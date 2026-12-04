@@ -1,6 +1,6 @@
 """Interface to the SmartTub API.
 
-Resilient fork of the built-in Home Assistant SmartTub controller:
+Built to stay usable while the SmartTub cloud API is slow or failing:
 
 * fullStatus is leading and gets its own (longer) timeout;
 * reminders and errors get their own timeout and fall back to the last known
@@ -58,7 +58,6 @@ from .const import (
     ENERGY_KWH_FACTOR,
     ENERGY_UPDATE_INTERVAL,
     ISSUE_API_UNREACHABLE,
-    ISSUE_UPSTREAM_CHANGED,
     REPO_URL,
     UNCONFIRMED_COMMAND_MESSAGE,
 )
@@ -207,16 +206,12 @@ class SmartTubController:
         )
         self.coordinator.controller = self
 
-        # upstream uses async_refresh() here, which leaves coordinator.data
-        # empty when the first poll fails and makes platform setup crash;
-        # this raises ConfigEntryNotReady instead so HA retries the setup.
+        # async_refresh() would leave coordinator.data empty when the first
+        # poll fails and make platform setup crash; this raises
+        # ConfigEntryNotReady instead so Home Assistant retries the setup.
         await self.coordinator.async_config_entry_first_refresh()
 
         self.async_register_devices(entry)
-
-        # the comparison with the built-in integration was removed in 1.5.1;
-        # drop the repair issue an earlier version may have left behind
-        ir.async_delete_issue(self._hass, DOMAIN, ISSUE_UPSTREAM_CHANGED)
 
         return True
 
@@ -229,7 +224,7 @@ class SmartTubController:
         self.total_polls += 1
 
         try:
-            # poll all spas concurrently (as upstream does since 2026.11)
+            # poll all spas concurrently
             results = await asyncio.gather(
                 *(self._get_spa_data(spa) for spa in self.spas),
                 return_exceptions=True,
@@ -278,8 +273,8 @@ class SmartTubController:
 
         fullStatus is leading. reminders are fetched concurrently with their
         own timeout; on failure the last known values are kept. The error
-        details are only fetched while the spa reports an error code (as
-        upstream does since 2026.11): it is often the slowest call.
+        details are only fetched while the spa reports an error code: it is
+        often the slowest call.
         """
         previous: dict[str, Any] = {}
         if getattr(self, "coordinator", None) is not None and self.coordinator.data:

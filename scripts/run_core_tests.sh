@@ -46,10 +46,10 @@ if [ -d packages/pytest-homeassistant ]; then
       >> tests/components/diagnostics/__init__.py
 fi
 
-# replace the built-in component and its tests with this repository's version
+# install this repository's integration and tests into the harness
 SITE="$(python -c 'import homeassistant, os; print(os.path.dirname(homeassistant.__file__))')"
-rm -rf "$SITE/components/smarttub" tests/components/smarttub
-cp -r "$REPO_DIR/custom_components/smarttub" "$SITE/components/smarttub"
-cp -r "$REPO_DIR/tests" tests/components/smarttub
+rm -rf "$SITE/components/jacuzzi_smarttub" tests/components/jacuzzi_smarttub
+cp -r "$REPO_DIR/custom_components/jacuzzi_smarttub" "$SITE/components/jacuzzi_smarttub"
+cp -r "$REPO_DIR/tests" tests/components/jacuzzi_smarttub
 
-python -m pytest tests/components/smarttub -q -p no:sugar
+python -m pytest tests/components/jacuzzi_smarttub -q -p no:sugar

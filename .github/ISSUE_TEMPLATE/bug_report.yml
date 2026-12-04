@@ -48,7 +48,7 @@ body:
       label: Logs
       description: >
         Relevant log lines, ideally with debug logging enabled for
-        `custom_components.smarttub` and `smarttub`.
+        `custom_components.jacuzzi_smarttub` and `smarttub`.
       render: text
   - type: textarea
     id: diagnostics

@@ -1,8 +1,8 @@
 """smarttub constants."""
 
-DOMAIN = "smarttub"
+DOMAIN = "jacuzzi_smarttub"
 
-EVENT_SMARTTUB = "smarttub"
+EVENT_SMARTTUB = "jacuzzi_smarttub"
 
 # --- Polling / resilience options (configurable via the options flow) -------
 
@@ -90,8 +90,6 @@ ATTR_TIME = "time"
 # --- Repairs ----------------------------------------------------------------
 
 ISSUE_API_UNREACHABLE = "api_unreachable"
-# no longer raised (removed in 1.5.1); only used to clean up the old issue
-ISSUE_UPSTREAM_CHANGED = "upstream_changed"
 
 REPO_URL = "https://github.com/sschouten/Smarttub"
 

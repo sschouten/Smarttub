@@ -2,7 +2,7 @@
 
 from smarttub import LoginFailed
 
-from homeassistant.components.smarttub.const import DOMAIN
+from homeassistant.components.jacuzzi_smarttub.const import DOMAIN
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 

@@ -6,7 +6,7 @@ import pytest
 from smarttub import LoginFailed
 
 from homeassistant import config_entries
-from homeassistant.components.smarttub.const import DOMAIN
+from homeassistant.components.jacuzzi_smarttub.const import DOMAIN
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -17,7 +17,7 @@ from tests.common import MockConfigEntry
 def mock_setup_entry():
     """Mock the integration setup."""
     with patch(
-        "homeassistant.components.smarttub.async_setup_entry",
+        "homeassistant.components.jacuzzi_smarttub.async_setup_entry",
         return_value=True,
     ) as mock:
         yield mock

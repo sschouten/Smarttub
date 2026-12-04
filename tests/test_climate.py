@@ -19,7 +19,7 @@ from homeassistant.components.climate import (
     HVACAction,
     HVACMode,
 )
-from homeassistant.components.smarttub.const import DEFAULT_MAX_TEMP, DEFAULT_MIN_TEMP
+from homeassistant.components.jacuzzi_smarttub.const import DEFAULT_MAX_TEMP, DEFAULT_MIN_TEMP
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_SUPPORTED_FEATURES,
@@ -107,9 +107,9 @@ async def test_thermostat_api_error(spa, setup_entry, hass: HomeAssistant) -> No
 
 
 async def test_thermostat_rest_mode(spa, spa_state, setup_entry, hass) -> None:
-    """A spa in REST mode is shown, not a crash (unmapped upstream)."""
+    """A spa in REST mode is shown, not a crash."""
     spa_state.heat_mode = smarttub.Spa.HeatMode.REST
-    await hass.config_entries.async_entries("smarttub")[
+    await hass.config_entries.async_entries("jacuzzi_smarttub")[
         0
     ].runtime_data.coordinator.async_refresh()
     await hass.async_block_till_done()

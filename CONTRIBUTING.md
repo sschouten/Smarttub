@@ -7,8 +7,6 @@ Bug reports, ideas and pull requests are welcome.
 - **Never change unique IDs** of existing entities — users' entities, history
   and automations depend on them. `tests/test_resilience.py::test_unique_ids_unchanged`
   guards this.
-- Keep the code close to the built-in integration, so changes from Home
-  Assistant core can be merged easily.
 - New user-facing text goes into both `translations/en.json` and
   `translations/nl.json`.
 
@@ -25,7 +23,7 @@ Requirements: `git` and [uv](https://docs.astral.sh/uv/).
 
 ## Releasing
 
-1. Update `version` in `custom_components/smarttub/manifest.json`.
+1. Update `version` in `custom_components/jacuzzi_smarttub/manifest.json`.
 2. Add a `## <version> — <date>` entry to `CHANGELOG.md`.
 3. Push to `main`. When the *Validate* workflow succeeds, the *Release*
    workflow creates tag `v<version>` and a GitHub release with the changelog

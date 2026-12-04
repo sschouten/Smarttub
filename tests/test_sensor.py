@@ -29,7 +29,7 @@ async def test_sensor(
     assert state.state == expected_state
 
 
-# https://github.com/home-assistant/core/issues/102339
+# a spa without a blowout cycle reports null
 async def test_null_blowoutcycle(
     spa,
     spa_state,
@@ -65,7 +65,7 @@ async def test_primary_filtration(
     assert state.attributes["start_hour"] == 2
 
     await hass.services.async_call(
-        "smarttub",
+        "jacuzzi_smarttub",
         "set_primary_filtration",
         {"entity_id": entity_id, "duration": 8, "start_hour": 1},
         blocking=True,
@@ -86,7 +86,7 @@ async def test_secondary_filtration(
     assert state.attributes["mode"] == "away"
 
     await hass.services.async_call(
-        "smarttub",
+        "jacuzzi_smarttub",
         "set_secondary_filtration",
         {
             "entity_id": entity_id,

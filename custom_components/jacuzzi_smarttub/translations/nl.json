@@ -55,7 +55,7 @@
           "poll_timeout": "Seconden voor de fullStatus-aanroep, waar bijna alle entiteiten op draaien.",
           "aux_timeout": "Seconden voor de herinneringen- en foutenaanroep. Bij mislukken blijven de laatst bekende waarden staan.",
           "command_timeout": "Seconden voor een commando (jets, licht, temperatuur) inclusief bevestiging.",
-          "failure_threshold": "De laatste goede data blijft staan tot zoveel polls op rij mislukt zijn. 1 = gedrag van de ingebouwde integratie.",
+          "failure_threshold": "De laatste goede data blijft staan tot zoveel polls op rij mislukt zijn. 1 = onbeschikbaar bij de eerste mislukte poll.",
           "max_backoff": "Zolang de API faalt, verdubbelt het pollinterval tot deze waarde.",
           "auto_clock_sync": "Zet de klok van de spa automatisch gelijk als die 3 minuten of meer afwijkt van Home Assistant (bijv. na de overgang naar zomer- of wintertijd). Het filtratieschema loopt op de klok van de spa."
         }
