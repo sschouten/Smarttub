@@ -29,7 +29,7 @@ fi
 source .venv/bin/activate
 grep -vE '^-[cr]|mypy|pylint|astroid|prek|codspeed|librt|ast-serialize' \
   requirements_test.txt > .req-test.txt
-uv pip install -q "homeassistant==$HA_VERSION" "python-smarttub>=0.0.47" \
+uv pip install -q "homeassistant==$HA_VERSION" "python-smarttub>=0.0.47,<0.1" \
   paho-mqtt aiohasupervisor -r .req-test.txt -c homeassistant/package_constraints.txt
 # Home Assistant 2026.11+ keeps its test helpers in a separate package
 # and no longer has tests.common; this repository's tests import the old paths

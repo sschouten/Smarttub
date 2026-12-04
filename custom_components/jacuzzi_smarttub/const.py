@@ -39,6 +39,9 @@ CLOCK_SYNC_COOLDOWN = 3600
 ENERGY_KWH_FACTOR = 22.0
 # how often the energy usage is fetched (seconds)
 ENERGY_UPDATE_INTERVAL = 1800
+# how often the maintenance reminders are fetched (seconds); they change at
+# most once a day, so they do not need a request with every poll
+REMINDERS_INTERVAL = 900
 # random extra delay (fraction of the interval) to spread load on the cloud API
 BACKOFF_JITTER = 0.1
 

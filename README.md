@@ -49,10 +49,12 @@ doing.
 | 🎛️ Commands (jets, lights, heater) | **45 s**, unconfirmed commands shown optimistically |
 | 🚀 First poll fails at startup | Setup is retried automatically |
 | 🔔 Reminder missing at startup | Added as soon as it appears |
+| 🪶 Light on the cloud and your database | Reminders every 15 min instead of every poll; no attributes that change with every poll |
 | 🩺 Visibility into the API | 5 diagnostic entities, repairs, diagnostics |
 | 🔒 Locks, clock and energy | Control locks, spa clock sync, energy sensors in kWh |
 | ⚙️ Tuning | All of the above configurable in the UI |
 | 🃏 Dashboard | Bundled `custom:smarttub-card` + ready-made dashboards |
+| 🌡️ Units | Celsius and Fahrenheit, following Home Assistant |
 | 🌍 Translations | English, Dutch |
 
 All values in **bold** are defaults and can be changed in the
@@ -107,14 +109,20 @@ and log in with your SmartTub app account.
 | Option | Default | Range | Description |
 |---|---|---|---|
 | Poll interval | 60 s | 15–900 | Time between polls while the API is healthy |
+| Failed polls before unavailable | 5 | 1–30 | Last good data is kept until this many polls in a row failed. `1` = unavailable at the first failed poll |
+| Keep the spa clock in sync | off | on/off | Corrects the spa clock when it is 3+ minutes off (at most once an hour) |
+
+The defaults suit almost every spa. Under **Advanced** (collapsed):
+
+| Option | Default | Range | Description |
+|---|---|---|---|
 | Status timeout | 30 s | 5–120 | Time allowed for `fullStatus`, which drives almost all entities |
 | Reminders/errors timeout | 20 s | 5–120 | Time allowed for reminders and errors; on failure the last values are kept |
 | Command timeout | 45 s | 5–180 | Time allowed for a command, including the confirmation |
-| Failed polls before unavailable | 5 | 1–30 | Last good data is kept until this many polls in a row failed. `1` = unavailable at the first failed poll |
 | Maximum poll interval while failing | 600 s | 60–3600 | Upper limit of the back-off; must be at least the poll interval |
-| Keep the spa clock in sync | off | on/off | Corrects the spa clock when it is 3+ minutes off (at most once an hour) |
 
-Changing options reloads the integration; no restart needed.
+Changing options reloads the integration; no restart needed. To change the
+email address or password, use **⋮ → Reconfigure** on the integration.
 
 ## 🃏 SmartTub card
 
@@ -174,7 +182,7 @@ sensors and maintenance reminders. On top of those (shown for a spa named
 | `binary_sensor.<spa>_api_connection` | Connectivity | `on` when the last poll succeeded. Attributes: `holding_last_data`, `consecutive_failures`, `failure_threshold`, `poll_interval`, `last_error` |
 | `sensor.<spa>_last_successful_poll` | Timestamp | When data was last received |
 | `sensor.<spa>_last_poll_duration` | Duration (s) | How long the last poll took. Attributes per call: `status_duration`, `reminders_duration`, `errors_duration` |
-| `sensor.<spa>_consecutive_failed_polls` | Number | Failed polls in a row. Attributes: `total_polls`, `total_failures`, `reminders_failures`, `errors_failures`, `last_error` |
+| `sensor.<spa>_consecutive_failed_polls` | Number | Failed polls in a row. Attributes: `total_failures`, `reminders_failures`, `errors_failures`, `last_error` |
 | `button.<spa>_refresh` | Button | Poll the API right now |
 | `sensor.<spa>_cellular_signal_strength` / `_quality` | Number | Cellular signal of spas with a cellular link (network and country as attributes) |
 | `sensor.<spa>_last_wi_fi_connection` | Timestamp | When the spa was last connected through Wi-Fi |

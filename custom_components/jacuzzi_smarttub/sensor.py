@@ -217,6 +217,10 @@ class SmartTubLastPollDuration(SmartTubDiagnosticEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 1
     _attr_translation_key = "last_poll_duration"
+    # change with every poll; keep them out of the database
+    _unrecorded_attributes = frozenset(
+        {"status_duration", "reminders_duration", "errors_duration"}
+    )
 
     def __init__(
         self, coordinator: DataUpdateCoordinator[dict[str, Any]], spa: smarttub.Spa
@@ -265,7 +269,6 @@ class SmartTubConsecutiveFailedPolls(SmartTubDiagnosticEntity, SensorEntity):
         controller = self.controller
         return {
             "failure_threshold": controller.failure_threshold,
-            "total_polls": controller.total_polls,
             "total_failures": controller.total_failures,
             "reminders_failures": controller.aux_failures["reminders"],
             "errors_failures": controller.aux_failures["errors"],
@@ -363,12 +366,6 @@ class SmartTubClockOffsetSensor(SmartTubEntity, SensorEntity):
         """Return the offset in minutes (positive: spa clock is ahead)."""
         return self.controller.clock_offset(self.spa.id)
 
-    @property
-    @override
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the spa clock."""
-        spa_clock = self.controller.spa_clock(self.spa.id)
-        return {"spa_clock": spa_clock.isoformat() if spa_clock else None}
 
 
 class SmartTubEnergySensor(SmartTubEntity, SensorEntity):

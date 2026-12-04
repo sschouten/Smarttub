@@ -106,9 +106,10 @@ async def test_aux_failure_keeps_last_values(
     (await spa.get_status_full()).error_code = 11
     spa.get_reminders.side_effect = TimeoutError
     spa.get_errors.side_effect = APIError("boom")
+    controller = config_entry.runtime_data
+    controller.invalidate_reminders()
     await _refresh(hass, config_entry)
 
-    controller = config_entry.runtime_data
     assert controller.consecutive_failures == 0
     assert controller.aux_failures == {"reminders": 1, "errors": 1}
     assert hass.states.get(reminder).attributes["days"] == 2
@@ -138,6 +139,7 @@ async def test_slow_aux_call_is_cut_off(
         await asyncio.sleep(3600)
 
     spa.get_reminders.side_effect = slow_reminders
+    controller.invalidate_reminders()
     with patch.object(
         type(controller), "aux_timeout", new_callable=lambda: property(lambda s: 0.01)
     ):
@@ -234,6 +236,7 @@ async def test_new_reminder_added_later(
     )
     reminders = await spa.get_reminders()
     spa.get_reminders.return_value = [*reminders, new_reminder]
+    config_entry.runtime_data.invalidate_reminders()
     await _refresh(hass, config_entry)
 
     assert hass.states.get(f"binary_sensor.{PREFIX}_water_reminder") is not None
@@ -296,19 +299,22 @@ async def test_options_flow(hass: HomeAssistant, config_entry, setup_entry) -> N
 
     values = {
         CONF_SCAN_INTERVAL: 120,
-        CONF_POLL_TIMEOUT: 40,
-        CONF_AUX_TIMEOUT: 25,
-        CONF_COMMAND_TIMEOUT: 60,
         CONF_FAILURE_THRESHOLD: 3,
-        CONF_MAX_BACKOFF: 60,
+        "auto_clock_sync": False,
+        "advanced": {
+            CONF_POLL_TIMEOUT: 40,
+            CONF_AUX_TIMEOUT: 25,
+            CONF_COMMAND_TIMEOUT: 60,
+            CONF_MAX_BACKOFF: 60,
+        },
     }
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], values
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {CONF_MAX_BACKOFF: "max_backoff_too_low"}
+    assert result["errors"] == {"base": "max_backoff_too_low"}
 
-    values[CONF_MAX_BACKOFF] = 900
+    values["advanced"][CONF_MAX_BACKOFF] = 900
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], values
     )
@@ -318,5 +324,48 @@ async def test_options_flow(hass: HomeAssistant, config_entry, setup_entry) -> N
     assert config_entry.state is ConfigEntryState.LOADED
     controller = config_entry.runtime_data
     assert controller.failure_threshold == 3
+    assert controller.poll_timeout == 40
+    assert controller.max_backoff == 900
     assert controller.coordinator.update_interval == timedelta(seconds=120)
 
+
+async def test_reminders_not_fetched_with_every_poll(
+    hass: HomeAssistant, spa, config_entry, setup_entry
+) -> None:
+    """Reminders are reused between polls and fetched again after a change."""
+    controller = config_entry.runtime_data
+    spa.get_reminders.reset_mock()
+    await _refresh(hass, config_entry)
+    await _refresh(hass, config_entry)
+    spa.get_reminders.assert_not_called()
+    assert hass.states.get(f"binary_sensor.{PREFIX}_myfilter_reminder") is not None
+
+    controller.invalidate_reminders()
+    await _refresh(hass, config_entry)
+    spa.get_reminders.assert_called_once()
+
+
+async def test_unexpected_error_is_logged_once(
+    hass: HomeAssistant, spa, config_entry, setup_entry, caplog
+) -> None:
+    """A response the code does not understand is not hidden as a slow cloud."""
+    spa.get_status_full.side_effect = KeyError("heater")
+    await _refresh(hass, config_entry)
+    await _refresh(hass, config_entry)
+
+    assert caplog.text.count("Unexpected response from the SmartTub API") == 1
+    # the last known data is still kept
+    assert hass.states.get(CLIMATE).state != STATE_UNAVAILABLE
+
+
+async def test_no_attributes_that_change_with_every_poll(
+    hass: HomeAssistant, config_entry, setup_entry
+) -> None:
+    """Counters and clocks that tick stay out of the state attributes."""
+    failed = hass.states.get(f"sensor.{PREFIX}_consecutive_failed_polls")
+    assert "total_polls" not in failed.attributes
+    before = failed.last_updated
+    await _refresh(hass, config_entry)
+    await _refresh(hass, config_entry)
+    after = hass.states.get(f"sensor.{PREFIX}_consecutive_failed_polls")
+    assert after.last_updated == before

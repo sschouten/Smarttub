@@ -167,6 +167,11 @@ class SmartTubDiagnosticEntity(SmartTubEntity):
         """Diagnostic entities report on failures, so stay available."""
         return True
 
+    @callback
+    @override
+    def _handle_coordinator_update(self) -> None:
+        """Nothing to do: the controller listener below already wrote the state."""
+
     @override
     async def async_added_to_hass(self) -> None:
         """Also update on failed polls."""

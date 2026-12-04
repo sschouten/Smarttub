@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0 — 2026-12-04
+
+Lighter and simpler.
+
+- Faster card: the spa's entities are looked up once instead of with every
+  state change in Home Assistant.
+- Card: temperatures follow the unit of Home Assistant (°C or °F); the target
+  steps by 1 °F when Fahrenheit is used.
+- Fewer requests: reminders are fetched every 15 minutes instead of with every
+  poll, and right after snoozing or resetting one.
+- Smaller database: `total_polls` (failed polls sensor) and `spa_clock` (clock
+  offset sensor) are no longer attributes, so these sensors are only written
+  when their value changes. `total_polls` is still in the diagnostics. The
+  per-call durations of the poll duration sensor are not recorded.
+- Options: the three timeouts and the maximum poll interval moved to a
+  collapsed **Advanced** section.
+- New: **Reconfigure** to change the email address or password.
+- Fix: a failed automatic clock sync is no longer repeated with every poll.
+- Fix: logging in with another account during re-authentication shows a clear
+  message.
+- An unexpected response of the SmartTub API is logged once with details,
+  instead of looking like a slow cloud.
+- `python-smarttub` is limited to 0.0.x releases.
+
 ## 2.0.0 — 2026-12-04
 
 **Breaking: new name and domain.** The integration is now *Jacuzzi SmartTub*

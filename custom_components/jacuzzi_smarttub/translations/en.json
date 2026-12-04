@@ -1,7 +1,9 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Account is already configured"
+      "already_configured": "Account is already configured",
+      "wrong_account": "These credentials belong to a different SmartTub account",
+      "reconfigure_successful": "The account has been updated"
     },
     "error": {
       "invalid_auth": "Invalid authentication"
@@ -30,34 +32,56 @@
         },
         "description": "Enter your SmartTub email address and password to log in",
         "title": "Login"
+      },
+      "reconfigure": {
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        },
+        "data_description": {
+          "email": "The email address associated with your SmartTub account",
+          "password": "The password for your SmartTub account"
+        },
+        "description": "Enter the email address and password of your SmartTub account",
+        "title": "Change account details"
       }
     }
   },
   "options": {
     "error": {
-      "max_backoff_too_low": "Must be at least the poll interval."
+      "max_backoff_too_low": "The maximum poll interval while failing must be at least the poll interval."
     },
     "step": {
       "init": {
-        "title": "Polling and resilience",
-        "description": "Tune how the SmartTub cloud API is polled. Defaults: interval 60 s, status timeout 30 s, reminders/errors timeout 20 s, command timeout 45 s, unavailable after 5 failed polls, back-off up to 600 s.",
+        "title": "Polling",
+        "description": "How often the SmartTub cloud is polled and how long the last known data is kept.",
         "data": {
           "scan_interval": "Poll interval",
-          "poll_timeout": "Status timeout",
-          "aux_timeout": "Reminders/errors timeout",
-          "command_timeout": "Command timeout",
           "failure_threshold": "Failed polls before unavailable",
-          "max_backoff": "Maximum poll interval while failing",
           "auto_clock_sync": "Keep the spa clock in sync"
         },
         "data_description": {
           "scan_interval": "Seconds between polls when the API is healthy.",
-          "poll_timeout": "Seconds allowed for the fullStatus call, which drives almost all entities.",
-          "aux_timeout": "Seconds allowed for the reminders and errors calls. On failure the last known values are kept.",
-          "command_timeout": "Seconds allowed for a command (jets, lights, temperature) including confirmation.",
           "failure_threshold": "The last good data is kept until this many polls in a row have failed. 1 = unavailable at the first failed poll.",
-          "max_backoff": "While the API keeps failing, the poll interval doubles up to this value.",
           "auto_clock_sync": "Corrects the spa clock automatically when it is 3 minutes or more off from Home Assistant (e.g. after a daylight saving time change). The filtration schedule runs on the spa clock."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Timeouts and back-off. The defaults suit almost every spa.",
+            "data": {
+              "poll_timeout": "Status timeout",
+              "aux_timeout": "Reminders/errors timeout",
+              "command_timeout": "Command timeout",
+              "max_backoff": "Maximum poll interval while failing"
+            },
+            "data_description": {
+              "poll_timeout": "Seconds allowed for the fullStatus call, which drives almost all entities.",
+              "aux_timeout": "Seconds allowed for the reminders and errors calls. On failure the last known values are kept.",
+              "command_timeout": "Seconds allowed for a command (jets, lights, temperature) including confirmation.",
+              "max_backoff": "While the API keeps failing, the poll interval doubles up to this value."
+            }
+          }
         }
       }
     }

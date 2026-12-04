@@ -117,4 +117,44 @@ async def test_reauth_wrong_account(
     )
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    assert result["reason"] == "wrong_account"
+
+
+async def test_reconfigure(hass: HomeAssistant, smarttub_api, config_entry) -> None:
+    """The email address and password can be changed without a new setup."""
+    config_entry.add_to_hass(hass)
+
+    result = await config_entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    smarttub_api.login.side_effect = LoginFailed
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_EMAIL: "new-email", CONF_PASSWORD: "wrong"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+
+    smarttub_api.login.side_effect = None
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_EMAIL: "new-email", CONF_PASSWORD: "new-password"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_EMAIL] == "new-email"
+    assert config_entry.data[CONF_PASSWORD] == "new-password"
+
+
+async def test_reconfigure_wrong_account(
+    hass: HomeAssistant, smarttub_api, account, config_entry
+) -> None:
+    """Credentials of another account are refused."""
+    config_entry.add_to_hass(hass)
+    result = await config_entry.start_reconfigure_flow(hass)
+
+    account.id = "another-account"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_EMAIL: "other", CONF_PASSWORD: "other"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "wrong_account"

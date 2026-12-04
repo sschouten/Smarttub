@@ -259,3 +259,28 @@ async def test_energy_sensors(hass: HomeAssistant, spa, config_entry) -> None:
     assert float(
         hass.states.get(f"sensor.{PREFIX}_energy_this_month").state
     ) == pytest.approx(13.488)
+
+
+async def test_failed_auto_clock_sync_is_not_repeated_every_poll(
+    hass: HomeAssistant, spa, spa_state, account
+) -> None:
+    """A clock sync that fails waits for the cooldown like a successful one."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"email": "test-email", "password": "test-password"},
+        options={"auto_clock_sync": True},
+        unique_id=account.id,
+    )
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    spa_state.date = dt.datetime(2026, 11, 3)
+    spa_state.time = dt.time(9, 55, 31)
+    spa.request.side_effect = smarttub.APIError("boom")
+    now = dt.datetime(2026, 11, 3, 7, 55, 30, tzinfo=dt.UTC)
+    with patch("homeassistant.util.dt.utcnow", return_value=now):
+        await _setup(hass, entry)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        attempts = spa.request.await_count
+        assert attempts >= 1
+        await entry.runtime_data.coordinator.async_refresh()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert spa.request.await_count == attempts

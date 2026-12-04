@@ -13,7 +13,7 @@
  *   show_circulation: false
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 
 const STRINGS = {
   en: {
@@ -361,6 +361,16 @@ class SmartTubCard extends HTMLElement {
     return entityId ? this._hass.states[entityId] : undefined;
   }
 
+  /** Temperature unit Home Assistant shows (it converts the values itself). */
+  _unit() {
+    return this._hass.config?.unit_system?.temperature || "°C";
+  }
+
+  /** Step of the target temperature buttons: half a degree, or 1 °F. */
+  _step() {
+    return this._unit() === "°F" ? 1 : 0.5;
+  }
+
   _num(value, digits = 1) {
     const n = Number(value);
     if (!Number.isFinite(n)) return "–";
@@ -450,7 +460,8 @@ class SmartTubCard extends HTMLElement {
     const min = climate.attributes.min_temp ?? 18.5;
     const max = climate.attributes.max_temp ?? 40;
     const current = this._pendingTarget ?? Number(climate.attributes.temperature);
-    this._pendingTarget = Math.min(max, Math.max(min, Math.round((current + step) * 2) / 2));
+    const size = Math.abs(step);
+    this._pendingTarget = Math.min(max, Math.max(min, Math.round((current + step) / size) * size));
     this._lastKey = null;
     this._render();
     clearTimeout(this._targetTimer);
@@ -471,8 +482,19 @@ class SmartTubCard extends HTMLElement {
 
   _render() {
     if (!this._hass || !this._config) return;
-    const e = discover(this._hass, this._config.device_id);
-    this._entities = e;
+    // looking up the spa's entities walks the whole entity registry, so only
+    // do it when the registry, the devices or the configured device changed
+    if (
+      this._hass.entities !== this._regRef ||
+      this._hass.devices !== this._devRef ||
+      this._config.device_id !== this._regDevice
+    ) {
+      this._regRef = this._hass.entities;
+      this._devRef = this._hass.devices;
+      this._regDevice = this._config.device_id;
+      this._entities = discover(this._hass, this._config.device_id);
+    }
+    const e = this._entities;
 
     // re-render only when one of the spa's states changed
     const ids = e
@@ -485,7 +507,7 @@ class SmartTubCard extends HTMLElement {
     const key =
       ids.map((id) => this._hass.states[id]?.last_updated).join("|") +
       "|" + this._pendingTarget + "|" + lang(this._hass) + "|" +
-      (this._hass.themes?.darkMode ? "d" : "l");
+      (this._hass.themes?.darkMode ? "d" : "l") + "|" + this._unit();
     if (key === this._lastKey) return;
     this._lastKey = key;
 
@@ -571,7 +593,7 @@ class SmartTubCard extends HTMLElement {
   _heatLine(m, s) {
     if (!m.available) return `<div class="heat">${esc(s.idle)}</div>`;
     if (m.heating) {
-      return `<div class="heat on">${icon("flame", 13)}${esc(fmt(s.heating_to, { t: this._num(m.target) + " °C" }))}</div>`;
+      return `<div class="heat on">${icon("flame", 13)}${esc(fmt(s.heating_to, { t: this._num(m.target) + " " + this._unit() }))}</div>`;
     }
     const close = Math.abs(Number(m.current) - Number(m.target)) <= 0.5;
     return `<div class="heat">${icon("flame", 13)}${esc(close ? s.idle_at_temp : s.idle)}</div>`;
@@ -622,9 +644,9 @@ class SmartTubCard extends HTMLElement {
   _setpoint(m, s) {
     const disabled = m.available ? "" : "disabled";
     return `<div class="setpoint">
-      <button class="round" data-action="target" data-value="-0.5" aria-label="${esc(s.lower_target)}" ${disabled}>−</button>
-      <div class="sp-val"><div class="sp-num">${this._num(m.target)} °C</div><div class="muted small">${esc(s.target)}</div></div>
-      <button class="round" data-action="target" data-value="0.5" aria-label="${esc(s.raise_target)}" ${disabled}>+</button>
+      <button class="round" data-action="target" data-value="-${this._step()}" aria-label="${esc(s.lower_target)}" ${disabled}>−</button>
+      <div class="sp-val"><div class="sp-num">${this._num(m.target)} ${esc(this._unit())}</div><div class="muted small">${esc(s.target)}</div></div>
+      <button class="round" data-action="target" data-value="${this._step()}" aria-label="${esc(s.raise_target)}" ${disabled}>+</button>
     </div>`;
   }
 
@@ -730,7 +752,7 @@ class SmartTubCard extends HTMLElement {
         ${this._tub(m, e, 168)}
         <div class="hero-info">
           <div class="muted small">${esc(s.water)}</div>
-          <div class="temp" data-action="more-info" data-entity="${esc(e.climate)}">${this._num(m.current)}<span class="unit"> °C</span></div>
+          <div class="temp" data-action="more-info" data-entity="${esc(e.climate)}">${this._num(m.current)}<span class="unit"> ${esc(this._unit())}</span></div>
           ${this._setpoint(m, s)}
           ${this._heatLine(m, s)}
         </div>
@@ -757,8 +779,8 @@ class SmartTubCard extends HTMLElement {
         data-action="light" data-entity="${esc(e.lights[0])}" aria-pressed="${anyOn}">${esc(s.light)}</button>`);
     }
     const sub = m.heating
-      ? fmt(s.heating_to, { t: this._num(m.target) + " °C" })
-      : `${s.target} ${this._num(m.target)} °C · ${s.idle.toLowerCase()}`;
+      ? fmt(s.heating_to, { t: this._num(m.target) + " " + this._unit() })
+      : `${s.target} ${this._num(m.target)} ${this._unit()} · ${s.idle.toLowerCase()}`;
     const cloud = m.cloud === "ok"
       ? `<span class="pill ok">${icon("dot", 10)}${esc(s.cloud_ok)}</span>`
       : m.cloud === "slow" || m.cloud === "down"
@@ -768,7 +790,7 @@ class SmartTubCard extends HTMLElement {
         ${this._tub(m, e, 52)}
         <div class="c-info"><div class="title small-title">${esc(m.title)}</div>
           <div class="muted small ${m.heating ? "heat on" : ""}">${esc(sub)}</div></div>
-        <div class="c-temp" data-action="more-info" data-entity="${esc(e.climate)}">${this._num(m.current)}<span class="unit"> °C</span></div>
+        <div class="c-temp" data-action="more-info" data-entity="${esc(e.climate)}">${this._num(m.current)}<span class="unit"> ${esc(this._unit())}</span></div>
       </div>
       <div class="c-buttons">${buttons.join("")}${cloud}</div>`;
   }

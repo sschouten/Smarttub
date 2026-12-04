@@ -58,6 +58,7 @@ from .const import (
     ENERGY_KWH_FACTOR,
     ENERGY_UPDATE_INTERVAL,
     ISSUE_API_UNREACHABLE,
+    REMINDERS_INTERVAL,
     REPO_URL,
     UNCONFIRMED_COMMAND_MESSAGE,
 )
@@ -76,6 +77,9 @@ POLL_ERRORS = (
     KeyError,
     ValueError,
 )
+# errors that point at an unexpected response or a bug instead of a slow
+# cloud; the data hold still applies, but they are logged with a traceback
+UNEXPECTED_ERRORS = (KeyError, ValueError)
 
 
 class SmartTubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -110,6 +114,8 @@ class SmartTubController:
         self.last_error: str | None = None
         self.holding_stale_data = False
         self.last_clock_sync: dict[str, float] = {}
+        self._reminders_fetched: dict[str, float] = {}
+        self._logged_unexpected: set[str] = set()
         # energy usage per spa: {"today": kWh, "yesterday": kWh, "month": kWh}
         self.energy: dict[str, dict[str, Any]] = {}
         self._energy_fetched: float | None = None
@@ -236,13 +242,18 @@ class SmartTubController:
                 data[spa.id] = result
             self._record_success(started)
             self._schedule_energy_update()
-            if self.auto_clock_sync:
-                self._hass.async_create_task(self._async_auto_clock_sync(data))
+            if self.auto_clock_sync and self._entry is not None:
+                self._entry.async_create_background_task(
+                    self._hass,
+                    self._async_auto_clock_sync(data),
+                    f"{DOMAIN}_clock_sync",
+                )
         except LoginFailed as err:
             self._record_failure(err)
             raise ConfigEntryAuthFailed from err
         except POLL_ERRORS as err:
             self._record_failure(err)
+            self._log_unexpected(err)
             previous = getattr(self, "coordinator", None) and self.coordinator.data
             if previous and self.consecutive_failures < self.failure_threshold:
                 self.holding_stale_data = True
@@ -280,18 +291,34 @@ class SmartTubController:
         if getattr(self, "coordinator", None) is not None and self.coordinator.data:
             previous = self.coordinator.data.get(spa.id) or {}
 
-        full_status, reminders = await asyncio.gather(
-            self._timed(ATTR_STATUS, spa.get_status_full(), self.poll_timeout),
-            self._timed(ATTR_REMINDERS, spa.get_reminders(), self.aux_timeout),
-            return_exceptions=True,
-        )
-        if isinstance(full_status, BaseException):
-            raise full_status
-
-        if isinstance(reminders, BaseException):
-            reminders_map = self._aux_fallback(ATTR_REMINDERS, reminders, previous, {})
+        fetched = self._reminders_fetched.get(spa.id)
+        if (
+            ATTR_REMINDERS in previous
+            and fetched is not None
+            and time.monotonic() - fetched < REMINDERS_INTERVAL
+        ):
+            # reminders change at most once a day: reuse the last ones
+            full_status = await self._timed(
+                ATTR_STATUS, spa.get_status_full(), self.poll_timeout
+            )
+            reminders_map = previous[ATTR_REMINDERS]
+            self.last_call_durations.pop(ATTR_REMINDERS, None)
         else:
-            reminders_map = {reminder.id: reminder for reminder in reminders}
+            full_status, reminders = await asyncio.gather(
+                self._timed(ATTR_STATUS, spa.get_status_full(), self.poll_timeout),
+                self._timed(ATTR_REMINDERS, spa.get_reminders(), self.aux_timeout),
+                return_exceptions=True,
+            )
+            if isinstance(full_status, BaseException):
+                raise full_status
+
+            if isinstance(reminders, BaseException):
+                reminders_map = self._aux_fallback(
+                    ATTR_REMINDERS, reminders, previous, {}
+                )
+            else:
+                reminders_map = {reminder.id: reminder for reminder in reminders}
+                self._reminders_fetched[spa.id] = time.monotonic()
 
         errors_list: list[Any] = []
         if getattr(full_status, "error_code", None):
@@ -354,6 +381,26 @@ class SmartTubController:
         self.consecutive_failures += 1
         self.total_failures += 1
         self.last_error = _describe(err)
+
+    def _log_unexpected(self, err: BaseException) -> None:
+        """Log an unexpected response once, with a traceback."""
+        if not isinstance(err, UNEXPECTED_ERRORS):
+            return
+        text = _describe(err)
+        if text in self._logged_unexpected:
+            return
+        self._logged_unexpected.add(text)
+        _LOGGER.warning(
+            "Unexpected response from the SmartTub API (%s); the last known "
+            "data is kept. Please report this if it keeps happening",
+            text,
+            exc_info=err,
+        )
+
+    @callback
+    def invalidate_reminders(self) -> None:
+        """Fetch the reminders again with the next poll (after a change)."""
+        self._reminders_fetched.clear()
 
     def _apply_backoff(self) -> None:
         """Increase the poll interval exponentially (with jitter) while failing."""
@@ -443,8 +490,10 @@ class SmartTubController:
         ):
             return
         self._energy_fetched = now
-        self._energy_task = self._hass.async_create_background_task(
-            self._async_update_energy(), f"{DOMAIN}_energy_usage"
+        if self._entry is None:
+            return
+        self._energy_task = self._entry.async_create_background_task(
+            self._hass, self._async_update_energy(), f"{DOMAIN}_energy_usage"
         )
 
     async def _async_update_energy(self) -> None:
@@ -571,6 +620,9 @@ class SmartTubController:
             if last is not None and time.monotonic() - last < CLOCK_SYNC_COOLDOWN:
                 continue
             _LOGGER.info("SmartTub clock of %s is %s min off, syncing", spa.id, offset)
+            # also counts for a failed attempt, so a failing sync is not
+            # repeated with every poll
+            self.last_clock_sync[spa.id] = time.monotonic()
             try:
                 await self.async_set_date_time(spa)
             except HomeAssistantError as err:

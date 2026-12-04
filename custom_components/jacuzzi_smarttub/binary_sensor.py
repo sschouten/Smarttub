@@ -171,12 +171,14 @@ class SmartTubReminder(SmartTubEntity, BinarySensorEntity):
 
     async def async_snooze(self, days):
         """Snooze this reminder for the specified number of days."""
+        self.controller.invalidate_reminders()
         await self.controller.async_command(
             self.reminder.snooze(days), f"snooze reminder {self.reminder.name}"
         )
 
     async def async_reset(self, days):
         """Dismiss this reminder, and reset it to the specified number of days."""
+        self.controller.invalidate_reminders()
         await self.controller.async_command(
             self.reminder.reset(days), f"reset reminder {self.reminder.name}"
         )
