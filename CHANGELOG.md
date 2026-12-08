@@ -39,9 +39,11 @@ Lighter and simpler.
 **Breaking: new name and domain.** The integration is now *Jacuzzi SmartTub*
 with domain `jacuzzi_smarttub`. It installs as an integration of its own.
 
-- After updating, add the integration again under **Settings → Devices &
-  services → Add integration → Jacuzzi SmartTub** and remove the old SmartTub
-  entry. Entity IDs are created anew; check dashboards and automations.
+- Upgrading from 1.x: the store cannot update across a domain change. Remove
+  the old SmartTub entry under **Settings → Devices & services**, uninstall
+  the old version in HACS / the Marketplace, install this version, restart,
+  and add **Jacuzzi SmartTub** under **Add integration**.
+- Entity IDs are created anew; check dashboards and automations.
 - Actions moved to the new domain, for example
   `jacuzzi_smarttub.set_date_time` and `jacuzzi_smarttub.get_energy_usage`.
 - The card keeps its name (`custom:smarttub-card`).

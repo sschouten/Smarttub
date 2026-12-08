@@ -102,6 +102,19 @@ and log in with your SmartTub app account.
 > Use one SmartTub integration per account. Remove any other SmartTub
 > integration first, so the cloud is not polled twice.
 
+### Upgrading from 1.x
+
+Version 2 has its own domain (`jacuzzi_smarttub`), and the store cannot update
+across a domain change:
+
+1. Remove the old SmartTub entry under **Settings → Devices & services**.
+2. Uninstall the old version in HACS / the Marketplace.
+3. Install this version and restart Home Assistant.
+4. Add **Jacuzzi SmartTub** under **Add integration** and log in.
+
+Entities are created anew. If a new entity ID differs from the old one, rename
+it back and the history continues. Actions moved to `jacuzzi_smarttub.*`.
+
 ## ⚙️ Configuration
 
 **Settings → Devices & services → Jacuzzi SmartTub → Configure**
