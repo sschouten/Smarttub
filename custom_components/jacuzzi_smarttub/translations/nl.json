@@ -204,6 +204,15 @@
       },
       "energy_month": {
         "name": "Energie deze maand"
+      },
+      "spa_last_update": {
+        "name": "Laatste update van de spa"
+      },
+      "water_temperature_measured": {
+        "name": "Watertemperatuur gemeten"
+      },
+      "watercare": {
+        "name": "Waterverzorgingsstand"
       }
     },
     "switch": {

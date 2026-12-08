@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 — 2026-12-08
+
+More of what the SmartTub cloud reports.
+
+- New sensor *Last update from spa*: when the spa itself last reported to the
+  cloud. Useful for an automation that warns when the spa went offline.
+- New sensor *Water temperature measured*: how old the water temperature is.
+- New sensor *Water care mode*.
+- These sensors only appear for spas that report the value.
+
 ## 2.1.0 — 2026-12-04
 
 Lighter and simpler.

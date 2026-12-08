@@ -183,6 +183,9 @@ sensors and maintenance reminders. On top of those (shown for a spa named
 | `sensor.<spa>_last_successful_poll` | Timestamp | When data was last received |
 | `sensor.<spa>_last_poll_duration` | Duration (s) | How long the last poll took. Attributes per call: `status_duration`, `reminders_duration`, `errors_duration` |
 | `sensor.<spa>_consecutive_failed_polls` | Number | Failed polls in a row. Attributes: `total_failures`, `reminders_failures`, `errors_failures`, `last_error` |
+| `sensor.<spa>_last_update_from_spa` | Timestamp | When the spa itself last reported to the SmartTub cloud; use it to notice a spa that went offline |
+| `sensor.<spa>_water_temperature_measured` | Timestamp | When the water temperature shown was measured |
+| `sensor.<spa>_water_care_mode` | Text | Water care mode the spa reports, for example `away_from_home` |
 | `button.<spa>_refresh` | Button | Poll the API right now |
 | `sensor.<spa>_cellular_signal_strength` / `_quality` | Number | Cellular signal of spas with a cellular link (network and country as attributes) |
 | `sensor.<spa>_last_wi_fi_connection` | Timestamp | When the spa was last connected through Wi-Fi |

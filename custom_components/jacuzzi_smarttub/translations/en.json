@@ -204,6 +204,15 @@
       },
       "energy_month": {
         "name": "Energy this month"
+      },
+      "spa_last_update": {
+        "name": "Last update from spa"
+      },
+      "water_temperature_measured": {
+        "name": "Water temperature measured"
+      },
+      "watercare": {
+        "name": "Water care mode"
       }
     },
     "switch": {

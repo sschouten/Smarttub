@@ -72,6 +72,14 @@ async def async_setup_entry(
             )
         if isinstance(properties.get("lastWifi"), dict):
             entities.append(SmartTubLastWifiSensor(controller.coordinator, spa))
+        # only for spas whose status reports the value
+        entities.extend(
+            SmartTubStatusTimestampSensor(controller.coordinator, spa, key, path)
+            for key, path in STATUS_TIMESTAMPS.items()
+            if _dig(properties, path) is not None
+        )
+        if properties.get("watercare") is not None:
+            entities.append(SmartTubWatercareSensor(controller.coordinator, spa))
 
     async_add_entities(entities)
 
@@ -338,6 +346,69 @@ class SmartTubLastWifiSensor(SmartTubEntity, SensorEntity):
         """Return the time of the last Wi-Fi connection."""
         last_wifi = self.spa_status.properties.get("lastWifi") or {}
         return dt_util.parse_datetime(last_wifi.get("lastConnectionTimestamp") or "")
+
+
+# entity key -> path of an ISO timestamp in the spa status
+STATUS_TIMESTAMPS: dict[str, tuple[str, ...]] = {
+    # when the spa itself last reported to the cloud
+    "spa_last_update": ("lastUpdated",),
+    # when the water temperature shown was measured
+    "water_temperature_measured": ("water", "temperatureLastUpdated"),
+}
+
+
+def _dig(data: Any, path: tuple[str, ...]) -> Any:
+    """Return a nested value of the spa status, or None."""
+    for key in path:
+        if not isinstance(data, dict):
+            return None
+        data = data.get(key)
+    return data
+
+
+class SmartTubStatusTimestampSensor(SmartTubEntity, SensorEntity):
+    """A timestamp the spa status reports (how fresh the data is)."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(
+        self,
+        coordinator: DataUpdateCoordinator[dict[str, Any]],
+        spa: smarttub.Spa,
+        key: str,
+        path: tuple[str, ...],
+    ) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator, spa, key)
+        self._path = path
+        self._attr_translation_key = key
+
+    @property
+    @override
+    def native_value(self) -> datetime | None:
+        """Return the timestamp."""
+        value = _dig(self.spa_status.properties, self._path)
+        return dt_util.parse_datetime(value) if isinstance(value, str) else None
+
+
+class SmartTubWatercareSensor(SmartTubEntity, SensorEntity):
+    """The water care mode the spa reports (e.g. away from home)."""
+
+    _attr_translation_key = "watercare"
+
+    def __init__(
+        self, coordinator: DataUpdateCoordinator[dict[str, Any]], spa: smarttub.Spa
+    ) -> None:
+        """Initialize the entity."""
+        super().__init__(coordinator, spa, "watercare")
+
+    @property
+    @override
+    def native_value(self) -> str | None:
+        """Return the water care mode."""
+        value = self.spa_status.properties.get("watercare")
+        return value.lower() if isinstance(value, str) else None
 
 
 class SmartTubClockOffsetSensor(SmartTubEntity, SensorEntity):

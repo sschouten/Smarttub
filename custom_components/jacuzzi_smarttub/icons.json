@@ -69,6 +69,15 @@
       },
       "clock_offset": {
         "default": "mdi:clock-alert-outline"
+      },
+      "spa_last_update": {
+        "default": "mdi:cloud-clock"
+      },
+      "water_temperature_measured": {
+        "default": "mdi:thermometer-check"
+      },
+      "watercare": {
+        "default": "mdi:water-check"
       }
     }
   },

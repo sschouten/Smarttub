@@ -33,6 +33,9 @@ def extra_status(spa, spa_state):
         "ssid": "secret-ssid",
         "lastConnectionTimestamp": "2025-12-13T10:21:13.541001Z",
     }
+    spa_state.properties["lastUpdated"] = "2026-12-04T21:41:39.382203Z"
+    spa_state.properties["water"]["temperatureLastUpdated"] = "2026-12-04T21:30:03.596Z"
+    spa_state.properties["watercare"] = "AWAY_FROM_HOME"
     locks = {}
     for kind, state in (
         ("temperature", "UNLOCKED"),
@@ -284,3 +287,24 @@ async def test_failed_auto_clock_sync_is_not_repeated_every_poll(
         await entry.runtime_data.coordinator.async_refresh()
         await hass.async_block_till_done(wait_background_tasks=True)
     assert spa.request.await_count == attempts
+
+
+async def test_status_freshness_and_watercare_sensors(
+    hass: HomeAssistant, config_entry, extra_status
+) -> None:
+    """Timestamps and the water care mode of the spa status become sensors."""
+    await _setup(hass, config_entry)
+
+    last = hass.states.get(f"sensor.{PREFIX}_last_update_from_spa")
+    assert last.state == "2026-12-04T21:41:39+00:00"
+    measured = hass.states.get(f"sensor.{PREFIX}_water_temperature_measured")
+    assert measured.state == "2026-12-04T21:30:03+00:00"
+    assert hass.states.get(f"sensor.{PREFIX}_water_care_mode").state == "away_from_home"
+
+
+async def test_no_status_sensors_without_data(hass: HomeAssistant, config_entry) -> None:
+    """A spa that does not report these values gets no empty entities."""
+    await _setup(hass, config_entry)
+
+    for name in ("last_update_from_spa", "water_temperature_measured", "water_care_mode"):
+        assert hass.states.get(f"sensor.{PREFIX}_{name}") is None
